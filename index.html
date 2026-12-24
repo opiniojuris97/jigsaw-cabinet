@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jigsaw cabinet</title>
+<meta name="description" content="Thirty illustrated jigsaw puzzles from 12 to 96 pieces, or cut one from your own picture. Plays in any browser.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'">
+<style>
+@font-face{font-family:Caprasimo;src:url(fonts/caprasimo-latin-400-normal.woff2)}
+@font-face{font-family:Figtree;font-weight:500;src:url(fonts/figtree-latin-500-normal.woff2)}
+@font-face{font-family:Figtree;font-weight:700;src:url(fonts/figtree-latin-700-normal.woff2)}
+</style>
+<style>
+:root{color-scheme:light;--cream:#fbf0d6;--ink:#2b1710;--red:#c9302c;--brass:linear-gradient(160deg,#fbe7a6,#d3a548 38%,#a87a26 62%,#e9c86f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#dc9f34;color:var(--ink);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.sp b,.big{font-family:Caprasimo,Georgia,serif;font-weight:400}
+button,label.btn{font:700 16px Figtree,system-ui,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible+span,.sw input:focus-visible+span,label:focus-within{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #1d3f8f}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border:0;border-radius:10px;color:#fff;background:linear-gradient(#e4544a,#c02a27);box-shadow:inset 0 2px 1px #ffffff80,inset 0 -3px 2px #0004,0 3px 0 #7c1614,0 6px 8px #0005;text-shadow:0 1px 1px #0006}
+.btn:active{transform:translateY(3px);box-shadow:inset 0 2px 1px #ffffff50,0 0 0 #7c1614,0 2px 3px #0005}
+.btn.alt{color:var(--ink);text-shadow:none;background:linear-gradient(#fff9e8,#ead7ac);box-shadow:inset 0 2px 1px #fff,inset 0 -3px 2px #0002,0 3px 0 #a58a55,0 6px 8px #0005}
+.btn:disabled{filter:grayscale(1);opacity:.6;cursor:default}
+
+/* cabinet */
+#home{min-height:100%;padding:clamp(18px,3vw,34px) clamp(16px,4vw,48px) 40px;background:repeating-linear-gradient(90deg,#0000 0 46px,#b9771b30 46px 50px,#0000 50px 54px,#b9771b30 54px 56px),radial-gradient(120% 80% at 50% 0,#f2c25d,#dc9f34 55%,#b87721)}
+header{max-width:1180px;margin:0 auto 18px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;color:#4a1710;text-shadow:0 1px 0 #ffe6a6}
+header p{margin:0;max-width:52ch;font-weight:700}
+.cab{max-width:1180px;margin:auto;padding:16px 16px 20px;border-radius:12px 12px 6px 6px;background:var(--walnut) #6b3c20;box-shadow:inset 0 2px 1px #ffd9a070,inset 0 0 0 2px #2a120830,0 0 0 1px #2a1208,0 26px 40px -8px #3a180699}
+.shelf{position:relative;margin-bottom:10px;background:linear-gradient(#1b0b05,#3f2110 60%,#2c150a);box-shadow:inset 0 14px 22px #000b,inset 10px 0 16px #0008,inset -10px 0 16px #0008;border-radius:4px 4px 0 0;padding:14px 14px 0}
+.row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;align-items:end}
+.lip{margin:0 -14px;padding:5px 14px 6px;display:flex;align-items:center;gap:12px;background:var(--walnut) #8a5430;background-blend-mode:screen;box-shadow:inset 0 2px 1px #ffd9a0a0,0 6px 8px #0008;position:relative}
+.lip h2{margin:0;font-size:19px;line-height:1.2;padding:3px 14px 4px;border-radius:4px;background:var(--brass);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #0005,0 2px 3px #0008;color:#3b1f08;text-shadow:0 1px 0 #fff3c0}
+.lip span{color:#ffe9c4;font-weight:700;text-shadow:0 1px 2px #000}
+.sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;height:clamp(152px,17.5vh,210px);padding:8px 2px 7px;border:0;border-radius:4px 4px 2px 2px;color:var(--fg);background:linear-gradient(90deg,#0006,#fff5 9%,#fff0 26%,#0000 72%,#0005),var(--paper),var(--c);background-blend-mode:normal,soft-light,normal;box-shadow:inset 0 2px 1px #fff8,inset 0 -2px 2px #0005,0 3px 7px #000c;transition:transform .14s}
+.sp:nth-child(3n+1){height:clamp(160px,18.5vh,220px)}.sp:nth-child(4n+2){height:clamp(148px,16.7vh,202px)}
+.sp:hover,.sp:focus-visible{transform:translateY(-7px)}
+.sp b{flex:1;writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(16px,min(1.75vw,2.05vh),21px);line-height:1.05;text-align:center;display:flex;align-items:center;justify-content:center;min-height:0;max-height:100%;text-wrap:balance}
+.sp i{font-style:normal;font:700 14px/1 Figtree,sans-serif;min-width:30px;padding:8px 3px;border-radius:99px;background:var(--cream);color:var(--ink);box-shadow:0 1px 2px #0006}
+.sp.done{background:linear-gradient(90deg,#0007,#fff4 9%,#fff0 26%,#0000 72%,#0006),var(--pic) center/cover;color:#fff}
+.sp.done b{text-shadow:0 0 4px #000,0 0 8px #000,0 1px 2px #000}
+.sp.done i{background:var(--brass)}
+.sp.half::after{content:"";position:absolute;top:-9px;right:18%;width:15px;height:40px;background:linear-gradient(90deg,#d8302c,#ff6a5a,#b81f1f);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);filter:drop-shadow(0 2px 2px #0008)}
+.drawer{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between;padding:16px 22px;border-radius:5px;background:var(--walnut) #8a5430;box-shadow:inset 0 2px 1px #ffd9a090,inset 0 -3px 3px #0006,inset 0 0 0 7px #0000,0 0 0 3px #1d0c05,0 5px 8px #0007}
+.drawer h2{margin:0;color:#fff0d0;font-size:23px;line-height:1.15;text-shadow:0 2px 3px #000}
+.drawer p{margin:2px 0 0;color:#ffe9c4;text-shadow:0 1px 2px #000}
+.drawer div:last-child{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:620px){.row{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:16px}.sp,.sp:nth-child(n){height:158px}.cab{padding:10px}.shelf{padding:14px 9px 0}.lip{margin:0 -9px;padding-inline:9px}}
+
+/* table */
+#play{height:100%;display:flex;flex-direction:column;background:#23110a}
+.rail{flex:none;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:7px 14px 9px;background:var(--walnut) #6b3c20;box-shadow:inset 0 2px 1px #ffd9a070,inset 0 -2px 2px #0007,0 4px 10px #000a;z-index:2;color:#fff0d0}
+.rail>div{display:flex;align-items:center;gap:10px}
+.rail h2{margin:0;font-size:20px;line-height:1.1;text-shadow:0 2px 2px #000}
+.rail small{font-size:14px;font-weight:700;display:block;color:#ffdfae;text-shadow:0 1px 2px #000}
+.rail .btn{min-height:44px;padding:6px 14px;font-size:15px}
+.odo{display:flex;padding:4px;gap:2px;border-radius:7px;background:var(--brass);box-shadow:inset 0 1px 1px #fff9,0 2px 4px #0009}
+.odo span{width:23px;height:33px;font:700 23px/33px Figtree,sans-serif;font-variant-numeric:tabular-nums;text-align:center;color:#fff;background:linear-gradient(#000,#4a4a4a 45%,#3a3a3a 55%,#000);border-radius:2px}
+#stars{font-size:21px;line-height:1;letter-spacing:2px;color:#ffd75e;text-shadow:0 2px 2px #000}
+#endS{font-size:40px;line-height:1;letter-spacing:4px;margin:0 0 6px!important;color:#d99a1c;text-shadow:0 1px 0 #7a4c12}
+.sp u{text-decoration:none;font-size:14px;line-height:1;color:#ffe07a;text-shadow:0 0 3px #000,0 1px 3px #000}
+.sw{border:0;margin:0;padding:0;display:flex;gap:8px}
+.sw label{position:relative;cursor:pointer;border-radius:50%}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.sw span{display:block;width:44px;height:44px;border-radius:50%;border:4px solid #2a1208;background-size:cover;box-shadow:inset 0 3px 5px #0008,inset 0 -1px 2px #fff6,0 1px 0 #ffd9a060}
+.sw input:checked+span{border-color:#f0c861;box-shadow:0 0 0 2px #6a4212,inset 0 3px 5px #0006,0 2px 5px #000a}
+#table{position:relative;flex:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#table canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.slip{position:absolute;left:50%;bottom:26px;transform:translateX(-50%) rotate(-.6deg);width:min(560px,calc(100% - 32px));padding:14px 20px;background:var(--paper),#fff8e2;background-blend-mode:soft-light;box-shadow:0 1px 0 #fff inset,0 8px 16px #0007;border-radius:3px;text-align:center}
+#hint{pointer-events:none;font-weight:700}
+#end{transform:translateX(-50%);padding:20px 24px 24px;border-radius:8px}
+#end .big{font-size:30px;line-height:1.1;margin:0 0 4px}
+#end p{margin:0 0 14px}
+#end div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#fff0d0;font-size:28px;background:#23110a}
+
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);border:0;padding:24px;border-radius:10px;color:var(--ink);background:var(--paper),#fbf0d6;background-blend-mode:soft-light;box-shadow:inset 0 2px 1px #fff,0 0 0 1px #8a6a3a,0 24px 60px #000b}
+dialog::backdrop{background:#2a1208b0}
+dialog h2{margin:0 0 6px;font-size:28px;line-height:1.1}
+dialog p{margin:0 0 14px}
+#drop{position:relative;display:grid;place-items:center;min-height:190px;padding:12px;border-radius:8px;border:3px dashed #a8803c;background:#fff9;text-align:center;font-weight:700;cursor:pointer}
+#drop.over{background:#ffe9a8}
+#drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#drop canvas{max-width:100%;max-height:230px;border:7px solid #fff;box-shadow:0 4px 12px #0006}
+.size{border:0;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.size legend{font-weight:700;margin-bottom:6px;padding:0}
+.size label{position:relative}
+.size input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.size span{display:block;text-align:center;padding:9px 4px;border-radius:8px;background:linear-gradient(#fff9e8,#ead7ac);box-shadow:inset 0 2px 1px #fff,0 2px 0 #a58a55;font-weight:700}
+.size input:checked+span{background:linear-gradient(#2d5fb4,#1d3f8f);color:#fff;box-shadow:inset 0 3px 4px #0006}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+#err{color:#a11a18;font-weight:700;margin:10px 0 0}
+@media(max-width:620px){.rail{padding:6px 10px 8px;gap:6px 8px}.rail h2{font-size:17px}.rail .btn{padding:6px 11px}.odo span{width:19px;font-size:19px}}
+@media(prefers-reduced-motion:reduce){.sp{transition:none}}
+</style>
+</head>
+<body>
+<main id="home">
+  <header><h1>Jigsaw cabinet</h1><p>Pull a box off the shelf. No picture on the lid: you find out what it is by building it.</p></header>
+  <div class="cab">
+    <div id="shelves"></div>
+    <div class="drawer">
+      <div><h2>Your own picture</h2><p id="ownNote">Choose a photo and it is cut into a new puzzle. It stays in this browser.</p></div>
+      <div><button class="btn alt" id="ownGo" hidden>Continue yours</button><button class="btn" id="ownNew">Cut a new puzzle</button></div>
+    </div>
+  </div>
+</main>
+
+<section id="play" hidden aria-label="Puzzle table">
+  <div class="rail">
+    <div><button class="btn alt" id="back">Cabinet</button><div><h2 id="name"></h2><small id="tally"></small></div></div>
+    <div><div class="odo" id="odo" role="img"><span></span><span></span><span></span><span></span></div><small>moves</small><div id="goalBox"><span id="stars" role="img"></span><small id="goal"></small></div></div>
+    <fieldset class="sw" id="sw" aria-label="Table surface"></fieldset>
+    <div><button class="btn alt" id="snd"></button><button class="btn alt" id="full" hidden>Full screen</button><button class="btn" id="again">Start over</button></div>
+  </div>
+  <div id="table"><canvas id="bg"></canvas><canvas id="fg" aria-label="Loose puzzle pieces. Drag to move, click to turn."></canvas>
+    <div class="slip" id="hint">Drag a piece to move it. Click it to turn it a quarter turn. True neighbours click together. Fewer moves, higher score.</div>
+    <div class="slip" id="end" role="status" hidden><p id="endS" role="img"></p><p class="big" id="endT"></p><p id="endP"></p><div id="endB"></div></div>
+    <div id="wait" class="big" hidden>Opening the box…</div>
+  </div>
+</section>
+
+<dialog id="own" aria-labelledby="ownT">
+  <h2 id="ownT">Cut your own picture</h2>
+  <p>Busy, colourful photos make the best puzzles. Big areas of plain sky are the hard part.</p>
+  <label id="drop"><span id="dropT">Choose a picture, or drop one here</span><input type="file" id="file" accept="image/*"></label>
+  <p id="err" role="alert" hidden></p>
+  <fieldset class="size" id="size"><legend>How many pieces?</legend></fieldset>
+  <div class="acts"><button class="btn alt" id="ownX">Cancel</button><button class="btn" id="cut" disabled>Cut the puzzle</button></div>
+</dialog>
+<script src="scenes.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

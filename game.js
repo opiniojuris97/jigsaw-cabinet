@@ -1,7 +1,9 @@
 /* Cabinet, table and jigsaw rules. Pictures come from scenes.js (paintScene). */
 {
-/* Score: 1000 means 2.5 moves a piece (one drag, one or two quarter turns), about what a near-perfect build takes. Fewer moves score higher, with no upper or lower limit. */
-const PAR = 2.5, OLD_PAR = 7; /* wheel turning, the first version, took about 7 moves a piece */
+/* Only drags are moves; turning is free. Score: 1000 means 1.5 moves a piece, and a perfect build, one drag a piece, scores about 1500. Fewer moves score higher, with no upper or lower limit. */
+const PAR = 1.5, OLD_PAR = 7; /* wheel turning, the first version, took about 7 moves a piece */
+/* moves a perfect build took when turns still counted, by save version: used to restate the moves of a puzzle in progress */
+const PER_DRAG = { 1: 7, 2: 2.5 };
 const scoreOf = (n, moves) => Math.round(PAR * 1000 * n / Math.max(1, moves)), starsOf = v => v >= 750 ? 3 : v >= 500 ? 2 : 1, upTo = (n, st) => Math.floor(PAR * 1000 * n / (st === 3 ? 749.5 : 499.5)), starStr = k => '★'.repeat(k) + '☆'.repeat(3 - k);
 /* finished boxes keep the score they earned, also those from the first version, which stored moves only */
 const bestOf = (d, n) => +d.s || Math.round(OLD_PAR * 1000 * n / Math.max(1, +d.best));
@@ -12,7 +14,8 @@ const { noise, fbm } = sceneNoise;
 const SHELVES = [
   ['Easy', '12 to 24 pieces', [['balloons', 'Up and away', 4, 3, '#e2583a'], ['rocket', 'Blast off', 4, 3, '#4b3291'], ['barn', 'Red barn', 4, 3, '#4f8f3f'], ['canal', 'Canal street', 5, 3, '#1f86a8'], ['penguins', 'Polar party', 5, 3, '#22406f'], ['reef', 'Coral reef', 5, 4, '#e8794a'], ['regatta', 'Regatta day', 5, 4, '#1c5fae'], ['meadow', 'Flutter field', 6, 4, '#c23f78'], ['autumn', 'Fox path', 6, 4, '#b4581c'], ['crayon', 'Crayon day', 6, 4, '#3f9a4a']]],
   ['Medium', '30 to 48 pieces', [['lighthouse', 'Last light', 6, 5, '#5a3578'], ['japan', 'Blossom bridge', 6, 5, '#cf5d86'], ['library', 'Reading room', 7, 5, '#6a3a1c'], ['train', 'Mountain express', 7, 5, '#2b6b52'], ['desert', 'Desert sundown', 7, 5, '#d0562f'], ['alpine', 'Lake village', 8, 5, '#2f7fae'], ['savanna', 'Watering hole', 8, 5, '#c98a2a'], ['captain', 'Old captain', 8, 6, '#223a6e'], ['city', 'Harbour lights', 8, 6, '#2a2466'], ['galaxy', 'Deep space', 8, 6, '#151a44']]],
-  ['Hard', '54 to 96 pieces', [['jungle', 'Toucan falls', 9, 6, '#1c6b4a'], ['map', 'Amber isles', 9, 6, '#a87a3a'], ['dollhouse', 'Doll house', 9, 7, '#b8403a'], ['royalcat', 'His majesty', 9, 7, '#6a2f7a'], ['seasons', 'Four seasons', 10, 7, '#5f9a3f'], ['coast', 'Lemon coast', 10, 7, '#1f8ab8'], ['sketch', 'Corner café', 11, 7, '#4f5f86'], ['lady', 'Lady in straw', 11, 7, '#c0243a'], ['stilllife', 'Artist table', 12, 8, '#7a4426'], ['dragon', 'Dragon gold', 12, 8, '#1f7a56']]]];
+  ['Hard', '54 to 96 pieces', [['jungle', 'Toucan falls', 9, 6, '#1c6b4a'], ['map', 'Amber isles', 9, 6, '#a87a3a'], ['dollhouse', 'Doll house', 9, 7, '#b8403a'], ['royalcat', 'His majesty', 9, 7, '#6a2f7a'], ['seasons', 'Four seasons', 10, 7, '#5f9a3f'], ['coast', 'Lemon coast', 10, 7, '#1f8ab8'], ['sketch', 'Corner café', 11, 7, '#4f5f86'], ['lady', 'Lady in straw', 11, 7, '#c0243a'], ['stilllife', 'Artist table', 12, 8, '#7a4426'], ['dragon', 'Dragon gold', 12, 8, '#1f7a56']]],
+  ['Fiendish', '126 to 216 pieces', [['wreck', 'Sunken galleon', 14, 9, '#12698f'], ['market', 'Night market', 14, 9, '#8a2f6a'], ['aviator', 'Sky rider', 14, 10, '#8a4f28'], ['burrow', 'Under the oak', 15, 10, '#5f7a2a'], ['terraces', 'Rice terraces', 15, 10, '#c8603a'], ['storm', 'White squall', 16, 10, '#2a4a6a'], ['tiger', 'Tiger grove', 16, 11, '#d0701c'], ['masked', 'Masked ball', 17, 11, '#5a2a8a'], ['rooftops', 'Over the roofs', 17, 12, '#4a6a80'], ['fair', 'All the fair', 18, 12, '#b82a5a']]]];
 const LV = SHELVES.flatMap(s => s[2]).map(([id, name, cols, rows, c]) => ({ id, name, cols, rows, c }));
 const TABLES = [['plywood', 'Plywood'], ['velvet', 'Velvet'], ['metal', 'Metal']];
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('jig.' + k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('jig.' + k) : localStorage.setItem('jig.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
@@ -115,7 +118,7 @@ function layout() {
 /* ---------- rules ---------- */
 function rotate(hit) {
   if (!G || G.over) return; const { g, i } = hit, [cx, cy] = toTable(g, G.pc[i].cx, G.pc[i].cy), d = STEP, c = Math.cos(d * RAD), s = Math.sin(d * RAD), dx = g.x - cx, dy = g.y - cy;
-  g.x = cx + dx * c - dy * s; g.y = cy + dx * s + dy * c; g.a = norm(g.a + d); g.da = (g.da || 0) + d; g.dx ||= 0; g.dy ||= 0; g.px = cx; g.py = cy; g.im = null; snd.turn(); acted(g);
+  g.x = cx + dx * c - dy * s; g.y = cy + dx * s + dy * c; g.a = norm(g.a + d); g.da = (g.da || 0) + d; g.dx ||= 0; g.dy ||= 0; g.px = cx; g.py = cy; g.im = null; snd.turn(); acted(g, 0);
 }
 function join(g) {
   let made = 0, again = true; const near = NEAR * (G.cw + G.ch) / 2 * G.k;
@@ -124,8 +127,9 @@ function join(g) {
       const [keep, gone] = g.p.length > h.p.length ? [g, h] : [h, g]; keep.p.push(...gone.p); keep.im = null; keep.da = keep.dx = keep.dy = 0; keep.flash = 1; G.groups.splice(G.groups.indexOf(gone), 1); g = keep; made++; again = true; break out; } }
   return made;
 }
-function acted(g) {
-  G.act++; $('hint').hidden = true; const n = join(g); if (n) snd.snap(); G.groups.sort((a, b) => (b.p.length > 1 ? b.p.length : 0) - (a.p.length > 1 ? a.p.length : 0));
+/* cost: 1 for a drag, 0 for a turn */
+function acted(g, cost) {
+  G.act += cost; G.used = true; $('hint').hidden = true; const n = join(g); if (n) snd.snap(); G.groups.sort((a, b) => (b.p.length > 1 ? b.p.length : 0) - (a.p.length > 1 ? a.p.length : 0));
   if (G.groups.length === 1) win(); save(); hud(); redraw();
 }
 function win() {
@@ -137,7 +141,7 @@ function finish() {
   $('endP').textContent = `${n} pieces in ${G.act.toLocaleString('en')} moves.` + (!G.old ? '' : v > G.old ? ` That beats your old best of ${G.old.toLocaleString('en')}.` : ` Your best is ${G.old.toLocaleString('en')}.`);
   const bs = [nx && ['Next box', () => open(nx.id)], ['Play again', restart], ['Cabinet', home]]; $('endB').replaceChildren(...bs.filter(Boolean).map(([t, f], k) => { const b = document.createElement('button'); b.className = 'btn' + (k ? ' alt' : ''); b.textContent = t; b.onclick = f; return b; })); $('end').hidden = false;
 }
-const pack = () => ({ v: 2, seed: G.seed, act: G.act, T: G.T, k: G.k, g: G.groups.map(g => [+g.x.toFixed(2), +g.y.toFixed(2), +g.a.toFixed(3), g.p]) });
+const pack = () => ({ v: 3, seed: G.seed, act: G.act, used: G.used, T: G.T, k: G.k, g: G.groups.map(g => [+g.x.toFixed(2), +g.y.toFixed(2), +g.a.toFixed(3), g.p]) });
 const save = () => store.set('game.' + G.id, G.over ? null : pack());
 function hud() {
   const n = G.pc.length, l = G.groups.length; $('tally').textContent = l === 1 ? `All ${n} pieces joined` : `${n} pieces, ${l} loose parts`; const s = String(Math.min(9999, G.act)).padStart(4, '0'); [...$('odo').children].forEach((e, i) => e.textContent = s[i]); $('odo').setAttribute('aria-label', `${G.act} moves`);
@@ -145,9 +149,9 @@ function hud() {
 }
 
 /* ---------- starting a puzzle ---------- */
-/* A puzzle saved when pieces turned 15 degrees at a time: square every part up on the spot and count its moves at the new rate. */
+/* A puzzle saved when pieces turned 15 degrees at a time: square every part up on the spot. */
 function setAngle(g, a) { const n = g.p.length, u = g.p.reduce((t, i) => t + G.pc[i].cx, 0) / n, v = g.p.reduce((t, i) => t + G.pc[i].cy, 0) / n, c = toTable(g, u, v); g.a = norm(a); const e = toTable(g, u, v); g.x += c[0] - e[0]; g.y += c[1] - e[1]; }
-function upgrade() { G.groups.forEach(g => setAngle(g, Math.round(g.a / 90) * 90)); G.act = Math.round(G.act * PAR / OLD_PAR); }
+const squareUp = () => G.groups.forEach(g => setAngle(g, Math.round(g.a / 90) * 90));
 function scatter() {
   const [tw, th] = G.T, n = G.pc.length, R = Math.random; let cols = Math.max(2, Math.round(Math.sqrt(n * tw / th))), rows = Math.ceil(n / cols); const sl = []; for (let i = 0; i < cols * rows; i++) sl.push(i); sl.sort(() => R() - .5);
   const pad = G.m * G.k * .5, sx = (tw - pad * 2) / cols, sy = (th - 14 - pad * 2) / rows; G.groups = G.pc.map((p, i) => { const g = { x: 0, y: 0, a: norm(Math.floor(R() * 4) * 90 + (R() - .5) * 7), p: [i] }, X = pad + (sl[i] % cols + .5 + (R() - .5) * .3) * sx, Y = pad + (Math.floor(sl[i] / cols) + .5 + (R() - .5) * .3) * sy, c = toTable(g, p.cx, p.cy); g.x = X - c[0]; g.y = Y - c[1]; return g; });
@@ -156,11 +160,11 @@ function scatter() {
   G.groups.forEach((g, i) => { for (let t = 0; t < 3 && clash(g, i); t++) setAngle(g, g.a + 90); }); G.groups.sort(() => R() - .5);
 }
 function start(id, name, img, cols, rows, saved) {
-  const r = $('table').getBoundingClientRect(), ok = (saved?.v === 1 || saved?.v === 2) && saved.g?.reduce((a, q) => a + q[3].length, 0) === cols * rows, seed = ok ? saved.seed : Math.random() * 1e9 | 0, W = img.width, H = img.height, c = cutPieces(W, H, cols, rows, seed);
-  G = { id, name, img, W, H, cols, rows, seed, pc: c.list, cw: c.cw, ch: c.ch, m: c.m, act: 0, over: null, sheet: sheetOf(img) };
-  if (ok) { G.T = saved.T; G.k = saved.k; G.act = saved.act; G.groups = saved.g.map(q => ({ x: q[0], y: q[1], a: q[2], p: q[3] })); if (saved.v === 1) upgrade(); }
-  else { const tw = Math.max(300, r.width), th = Math.max(260, r.height); G.T = [tw, th]; G.k = Math.min(Math.sqrt(.3 * tw * th / (W * H)), tw * .84 / W, th * .78 / H); scatter(); }
-  view = 0; hold = null; $('name').textContent = name; $('end').hidden = true; $('hint').hidden = G.act > 0; hud(); layout(); save();
+  const r = $('table').getBoundingClientRect(), ok = [1, 2, 3].includes(saved?.v) && saved.g?.reduce((a, q) => a + q[3].length, 0) === cols * rows, seed = ok ? saved.seed : Math.random() * 1e9 | 0, W = img.width, H = img.height, c = cutPieces(W, H, cols, rows, seed);
+  G = { id, name, img, W, H, cols, rows, seed, pc: c.list, cw: c.cw, ch: c.ch, m: c.m, act: 0, used: false, over: null, sheet: sheetOf(img) };
+  if (ok) { G.T = saved.T; G.k = saved.k; G.groups = saved.g.map(q => ({ x: q[0], y: q[1], a: q[2], p: q[3] })); if (saved.v === 1) squareUp(); G.act = Math.round(saved.act / (PER_DRAG[saved.v] || 1)); G.used = saved.used ?? saved.act > 0; }
+  else { const tw = Math.max(300, r.width), th = Math.max(260, r.height); G.T = [tw, th]; /* big cuts take up more of the table, so their pieces stay large enough to grab */ G.k = Math.min(Math.sqrt((G.pc.length > 100 ? .42 : .3) * tw * th / (W * H)), tw * .84 / W, th * .78 / H); scatter(); }
+  view = 0; hold = null; $('name').textContent = name; $('end').hidden = true; $('hint').hidden = G.used; hud(); layout(); save();
 }
 const restart = () => start(G.id, G.name, G.img, G.cols, G.rows);
 function show(play) { $('home').hidden = play; $('play').hidden = !play; scrollTo(0, 0); }
@@ -178,13 +182,13 @@ const hitAt = (x, y, slack) => { if (last2 && performance.now() - last2.t < 900 
 const turn = (h, x, y) => { last2 = { i: h.i, x, y, t: performance.now() }; rotate(h); };
 fg.addEventListener('pointerdown', e => { if (!G || G.over || hold || e.button) return; $('hint').hidden = true; const [x, y] = pos(e), mousey = e.pointerType === 'mouse', h = hitAt(x, y, !mousey); if (!h) return; e.preventDefault(); try { fg.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } hold = { ...h, id: e.pointerId, x, y, sx: x, sy: y, slop: mousey ? 5 : 10, moved: false }; mouse = [x, y]; G.groups.splice(G.groups.indexOf(h.g), 1); G.groups.push(h.g); fg.style.cursor = 'grabbing'; redraw(); });
 fg.addEventListener('pointermove', e => { if (!G) return; const [x, y] = pos(e); mouse = [x, y]; if (hold) { if (e.pointerId !== hold.id) return; if (!hold.moved && Math.hypot(x - hold.sx, y - hold.sy) * view < hold.slop) return; hold.moved = true; hold.g.x += x - hold.x; hold.g.y += y - hold.y; if (hold.g.da) { hold.g.px += x - hold.x; hold.g.py += y - hold.y; } hold.x = x; hold.y = y; redraw(); } else if (e.pointerType === 'mouse') fg.style.cursor = !G.over && pick(x, y) ? 'grab' : 'default'; });
-const release = e => { if (!hold || e.pointerId !== hold.id) return; const h = hold; hold = null; fg.style.cursor = 'grab'; if (!G || G.over) return; if (h.moved) { last2 = null; snd.drop(); acted(h.g); } else if (e.type === 'pointerup') turn(h, h.sx, h.sy); redraw(); };
+const release = e => { if (!hold || e.pointerId !== hold.id) return; const h = hold; hold = null; fg.style.cursor = 'grab'; if (!G || G.over) return; if (h.moved) { last2 = null; snd.drop(); acted(h.g, 1); } else if (e.type === 'pointerup') turn(h, h.sx, h.sy); redraw(); };
 fg.addEventListener('pointerup', release); fg.addEventListener('pointercancel', release);
 T.addEventListener('wheel', e => e.preventDefault(), { passive: false });
 addEventListener('keydown', e => { if (!G || G.over || hold || !mouse || e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('own').open || e.key.toLowerCase() !== 'r') return; const h = hitAt(...mouse); if (h) { $('hint').hidden = true; turn(h, ...mouse); } });
 
 /* ---------- rail ---------- */
-$('back').onclick = home; let arm = 0; $('again').onclick = () => { const b = $('again'); if (!G) return; if (!arm && G.act && !G.over) { b.textContent = 'Sure? Press again'; arm = setTimeout(() => { arm = 0; b.textContent = 'Start over'; }, 2600); return; } clearTimeout(arm); arm = 0; b.textContent = 'Start over'; restart(); };
+$('back').onclick = home; let arm = 0; $('again').onclick = () => { const b = $('again'); if (!G) return; if (!arm && G.used && !G.over) { b.textContent = 'Sure? Press again'; arm = setTimeout(() => { arm = 0; b.textContent = 'Start over'; }, 2600); return; } clearTimeout(arm); arm = 0; b.textContent = 'Start over'; restart(); };
 const sndLabel = () => { $('snd').textContent = sound ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', sound); }; sndLabel(); $('snd').onclick = () => { sound = !sound; store.set('sound', sound); sndLabel(); snd.snap(); };
 if (document.fullscreenEnabled) { $('full').hidden = false; $('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { $('full').hidden = true; }); }
 $('sw').innerHTML = TABLES.map(([k, n]) => `<label title="${n}"><input type="radio" name="surface" id="surface-${k}" value="${k}" aria-label="${n}" ${k === surface ? 'checked' : ''}><span></span></label>`).join('');
@@ -192,13 +196,13 @@ TABLES.forEach(([k], i) => { const c = mk(88, 88); c.getContext('2d').drawImage(
 
 /* ---------- cabinet ---------- */
 function cabinet() {
-  const done = store.get('done') || {}; let n = 0; $('shelves').innerHTML = SHELVES.map(([t, sub, L]) => { const k = L.filter(l => done[l[0]]).length; return `<section class="shelf"><div class="row">${L.map(l => { const [id, name, c, r, col] = l, d = done[id], sv = store.get('game.' + id), half = sv?.act > 0; return `<button class="sp${d ? ' done' : ''}${half ? ' half' : ''}" data-id="${id}" style="--c:${col};--fg:#fff6e0" aria-label="${name}, ${c * r} pieces${d ? `, finished, best score ${bestOf(d, c * r)}` : ''}${half ? ', in progress' : ''}"><b>${name}</b>${d ? `<u>${'★'.repeat(starsOf(bestOf(d, c * r)))}</u>` : ''}<i>${c * r}</i></button>`; }).join('')}</div><div class="lip"><h2>${t}</h2><span>${sub}${k ? `, ${k} of 10 finished, score ${L.reduce((a, l) => a + (done[l[0]] ? bestOf(done[l[0]], l[2] * l[3]) : 0), 0).toLocaleString('en')}` : ''}</span></div></section>`; }).join('');
+  const done = store.get('done') || {}; let n = 0; $('shelves').innerHTML = SHELVES.map(([t, sub, L]) => { const k = L.filter(l => done[l[0]]).length; return `<section class="shelf"><div class="row">${L.map(l => { const [id, name, c, r, col] = l, d = done[id], sv = store.get('game.' + id), half = sv?.act > 0 || sv?.used; return `<button class="sp${d ? ' done' : ''}${half ? ' half' : ''}" data-id="${id}" style="--c:${col};--fg:#fff6e0" aria-label="${name}, ${c * r} pieces${d ? `, finished, best score ${bestOf(d, c * r)}` : ''}${half ? ', in progress' : ''}"><b>${name}</b>${d ? `<u>${'★'.repeat(starsOf(bestOf(d, c * r)))}</u>` : ''}<i>${c * r}</i></button>`; }).join('')}</div><div class="lip"><h2>${t}</h2><span>${sub}${k ? `, ${k} of 10 finished, score ${L.reduce((a, l) => a + (done[l[0]] ? bestOf(done[l[0]], l[2] * l[3]) : 0), 0).toLocaleString('en')}` : ''}</span></div></section>`; }).join('');
   document.querySelectorAll('.sp.done').forEach(b => { const p = done[b.dataset.id].pic; if (/^data:image\/jpeg;base64,[\w+/=]+$/.test(p)) b.style.setProperty('--pic', `url(${p})`); }); $('ownGo').hidden = !store.get('own'); $('ownGo').textContent = store.get('game.own') ? 'Continue yours' : 'Play yours again';
 }
 $('shelves').onclick = e => { const b = e.target.closest('.sp'); if (b) open(b.dataset.id); };
 
 /* ---------- own picture ---------- */
-let mine = null; const SIZES = [['Easy', 24], ['Medium', 48], ['Hard', 96]]; $('size').insertAdjacentHTML('beforeend', SIZES.map(([t, n], i) => `<label><input type="radio" name="size" id="size-${n}" value="${n}" ${i ? '' : 'checked'}><span>${t}<br>about ${n}</span></label>`).join(''));
+let mine = null; const SIZES = [['Easy', 24], ['Medium', 48], ['Hard', 96], ['Fiendish', 176]]; $('size').insertAdjacentHTML('beforeend', SIZES.map(([t, n], i) => `<label><input type="radio" name="size" id="size-${n}" value="${n}" ${i ? '' : 'checked'}><span>${t}<br>about ${n}</span></label>`).join(''));
 const grid = (w, h, n) => { let r = Math.max(2, Math.round(Math.sqrt(n * h / w))), c = Math.max(2, Math.round(n / r)); return [c, r]; };
 $('ownGo').onclick = () => open('own'); $('ownNew').onclick = () => { mine = null; $('cut').disabled = true; $('err').hidden = true; $('drop').querySelector('canvas')?.remove(); $('dropT').hidden = false; $('file').value = ''; $('own').showModal(); }; $('ownX').onclick = () => $('own').close();
 async function load(f) {

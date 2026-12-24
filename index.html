@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jigsaw cabinet</title>
-<meta name="description" content="Thirty illustrated jigsaw puzzles from 12 to 96 pieces, or cut one from your own picture. Plays in any browser.">
+<meta name="description" content="Forty illustrated jigsaw puzzles from 12 to 216 pieces, or cut one from your own picture. Plays in any browser.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'">
@@ -88,7 +88,7 @@ dialog p{margin:0 0 14px}
 #drop.over{background:#ffe9a8}
 #drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #drop canvas{max-width:100%;max-height:230px;border:7px solid #fff;box-shadow:0 4px 12px #0006}
-.size{border:0;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.size{border:0;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .size legend{font-weight:700;margin-bottom:6px;padding:0}
 .size label{position:relative}
 .size input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
@@ -96,7 +96,7 @@ dialog p{margin:0 0 14px}
 .size input:checked+span{background:linear-gradient(#2d5fb4,#1d3f8f);color:#fff;box-shadow:inset 0 3px 4px #0006}
 .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
 #err{color:#a11a18;font-weight:700;margin:10px 0 0}
-@media(max-width:620px){.rail{padding:6px 10px 8px;gap:6px 8px}.rail h2{font-size:17px}.rail .btn{padding:6px 11px}.odo span{width:19px;font-size:19px}}
+@media(max-width:620px){.size{grid-template-columns:repeat(2,minmax(0,1fr))}.rail{padding:6px 10px 8px;gap:6px 8px}.rail h2{font-size:17px}.rail .btn{padding:6px 11px}.odo span{width:19px;font-size:19px}}
 @media(prefers-reduced-motion:reduce){.sp{transition:none}}
 </style>
 </head>
@@ -120,7 +120,7 @@ dialog p{margin:0 0 14px}
     <div><button class="btn alt" id="snd"></button><button class="btn alt" id="full" hidden>Full screen</button><button class="btn" id="again">Start over</button></div>
   </div>
   <div id="table"><canvas id="bg"></canvas><canvas id="fg" aria-label="Loose puzzle pieces. Drag to move, click to turn."></canvas>
-    <div class="slip" id="hint">Drag a piece to move it. Click it to turn it a quarter turn. True neighbours click together. Fewer moves, higher score.</div>
+    <div class="slip" id="hint">Drag a piece to move it. Click it to turn it a quarter turn, which is free. True neighbours click together. Fewer moves, higher score.</div>
     <div class="slip" id="end" role="status" hidden><p id="endS" role="img"></p><p class="big" id="endT"></p><p id="endP"></p><div id="endB"></div></div>
     <div id="wait" class="big" hidden>Opening the box…</div>
   </div>
